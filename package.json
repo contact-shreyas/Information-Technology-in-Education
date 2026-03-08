@@ -1,0 +1,20 @@
+{
+  "name": "evgg",
+  "version": "1.0.0",
+  "description": "Executable & Verifiable Generative AI Governance - Monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@8.14.3",
+  "scripts": {
+    "install": "pnpm install",
+    "frontend:dev": "cd frontend && pnpm dev",
+    "frontend:build": "cd frontend && pnpm build",
+    "frontend:lint": "cd frontend && pnpm lint",
+    "frontend:test": "cd frontend && pnpm test",
+    "lint": "pnpm frontend:lint",
+    "test": "pnpm frontend:test"
+  },
+  "workspaces": [
+    "frontend"
+  ]
+}

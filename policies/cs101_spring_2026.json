@@ -1,0 +1,172 @@
+{
+  "metadata": {
+    "policy_id": "CS101_2026_Spring",
+    "institution": "University of Chennai",
+    "course_id": "CS101",
+    "term": "2026_Spring",
+    "version": "1.0.0",
+    "author": "prof@university.edu",
+    "created_at": "2026-01-26T00:00:00Z",
+    "updated_at": "2026-01-26T00:00:00Z",
+    "description": "AI use policy for CS101: Introduction to Computer Science (Spring 2026)",
+    "conflict_strategy": "deny_wins"
+  },
+  "rules": [
+    {
+      "rule_id": "allow_brainstorm_assignments",
+      "name": "Allow AI for brainstorming on assignments",
+      "description": "Students may use AI tools (e.g., ChatGPT, Claude) for initial brainstorming and idea generation on take-home assignments, but must disclose this use.",
+      "scope": {
+        "assessment_type": ["assignment"],
+        "role": "student",
+        "submission_time": null,
+        "course_context": "take_home",
+        "accessibility_accommodation": null
+      },
+      "conditions": {
+        "ai_use_requested": true,
+        "submission_method": null,
+        "prior_warnings": null
+      },
+      "decision": "ALLOW",
+      "obligations": [
+        {
+          "type": "disclosure",
+          "description": "Student must disclose AI tool use",
+          "required": true,
+          "details": {
+            "prompt": "List the AI tools you used and describe their specific role in your work (e.g., brainstorming, code generation, debugging). Be honest and thorough.",
+            "field_name": "ai_tools_disclosure",
+            "visible_to_instructor": true
+          }
+        },
+        {
+          "type": "logging",
+          "description": "Log AI use for institutional audit",
+          "required": true,
+          "details": {
+            "level": "standard",
+            "metadata_fields": ["ai_tool_category", "submission_time"]
+          }
+        }
+      ],
+      "priority": 1,
+      "effective_from": "2026-01-26T00:00:00Z",
+      "effective_until": null
+    },
+    {
+      "rule_id": "deny_ai_on_exams",
+      "name": "Prohibit AI use on in-class exams",
+      "description": "AI tools are not permitted during in-class exams. This is an academic integrity requirement.",
+      "scope": {
+        "assessment_type": ["exam"],
+        "role": "student",
+        "submission_time": null,
+        "course_context": "in_class",
+        "accessibility_accommodation": null
+      },
+      "conditions": {
+        "ai_use_requested": true,
+        "submission_method": null,
+        "prior_warnings": null
+      },
+      "decision": "DENY",
+      "obligations": [],
+      "priority": 1,
+      "effective_from": null,
+      "effective_until": null
+    },
+    {
+      "rule_id": "allow_ai_with_accommodation",
+      "name": "Allow AI for students with accessibility accommodations",
+      "description": "Students with documented accessibility accommodations may use AI tools for all phases of assignments and assessments as an accessibility aid, with disclosure.",
+      "scope": {
+        "assessment_type": null,
+        "role": "student",
+        "submission_time": null,
+        "course_context": null,
+        "accessibility_accommodation": true
+      },
+      "conditions": {
+        "ai_use_requested": true,
+        "submission_method": null,
+        "prior_warnings": null
+      },
+      "decision": "ALLOW",
+      "obligations": [
+        {
+          "type": "disclosure",
+          "description": "Disclose accessibility-related AI tool use",
+          "required": true,
+          "details": {
+            "prompt": "Describe how you used AI tools as an accessibility aid (e.g., text-to-speech, content generation). Your accommodation status protects this use.",
+            "field_name": "accessibility_ai_disclosure",
+            "visible_to_instructor": true
+          }
+        }
+      ],
+      "priority": 0,
+      "effective_from": null,
+      "effective_until": null
+    },
+    {
+      "rule_id": "deny_repeat_violations",
+      "name": "Deny AI use after repeated violations",
+      "description": "After 2 prior violations of AI use policy, AI use is prohibited without special permission from instructor.",
+      "scope": {
+        "assessment_type": null,
+        "role": "student",
+        "submission_time": null,
+        "course_context": null,
+        "accessibility_accommodation": null
+      },
+      "conditions": {
+        "ai_use_requested": true,
+        "submission_method": null,
+        "prior_warnings": 2
+      },
+      "decision": "REQUIRE_JUSTIFICATION",
+      "obligations": [
+        {
+          "type": "review",
+          "description": "Escalate to instructor for review of special permission",
+          "required": true,
+          "details": {
+            "escalate_to": "instructor",
+            "urgency": "medium"
+          }
+        }
+      ],
+      "priority": 2,
+      "effective_from": null,
+      "effective_until": null
+    }
+  ],
+  "policy_narrative": {
+    "overview": "This AI use policy for CS101 aims to balance innovation and learning with academic integrity. AI tools are permitted in specified contexts (brainstorming on take-home assignments) but prohibited in others (in-class exams). All use must be disclosed to maintain transparency. Students with accessibility accommodations have additional flexibility.",
+    "faq": [
+      {
+        "question": "Can I use ChatGPT to help me brainstorm ideas for my assignment?",
+        "answer": "Yes, you may use AI tools for brainstorming on take-home assignments. However, you must disclose this use in the AI disclosure field.",
+        "source_rule_ids": ["allow_brainstorm_assignments"]
+      },
+      {
+        "question": "What happens if I don't disclose my AI use?",
+        "answer": "Failure to disclose is considered academic dishonesty. Please be honest about any AI tool use to maintain academic integrity.",
+        "source_rule_ids": ["allow_brainstorm_assignments"]
+      },
+      {
+        "question": "Can I use AI during the exam?",
+        "answer": "No. In-class exams are AI-free assessments. This rule applies equally to all students.",
+        "source_rule_ids": ["deny_ai_on_exams"]
+      },
+      {
+        "question": "I have an accessibility accommodation. Can I use AI tools?",
+        "answer": "Yes. If you have documented accommodations, you may use AI tools as an accessibility aid. Please disclose this use.",
+        "source_rule_ids": ["allow_ai_with_accommodation"]
+      }
+    ],
+    "exceptions": "Students with documented accessibility accommodations are exempt from restrictions on AI use and may use AI for any assessment phase. In cases of medical emergency or exceptional hardship, students may appeal to the Dean of Student Life.",
+    "appeals_process": "If you believe a policy decision is unjust, submit an appeal to prof@university.edu within 5 business days, including a written explanation. The instructor will respond within 3 business days. If unsatisfied, escalate to the Dean of Student Life."
+  }
+}

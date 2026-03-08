@@ -1,0 +1,146 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://purl.org/prisma/docs/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Policy Models
+// ============================================================================
+
+model Policy {
+  id String @id @default(cuid())
+
+  // Metadata
+  policyId String @unique // e.g., "CS101_2026_Spring"
+  institution String // e.g., "University of Chennai"
+  courseId String // e.g., "CS101"
+  term String // e.g., "2026_Spring"
+  version String // Semantic versioning
+  author String // Email address
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  description String?
+  conflictStrategy String @default("deny_wins") // "deny_wins" | "allow_wins" | "escalate_to_human"
+
+  // Serialized policy data
+  rulesJson Json // Array of Rule objects
+  regoRules String? // Generated Rego code
+  compiledAt DateTime?
+
+  // Relations
+  decisionTraces PolicyDecisionTrace[]
+
+  @@index([policyId])
+  @@index([courseId])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// AI Use Logging & Privacy Models
+// ============================================================================
+
+model AIUseLog {
+  id String @id @default(cuid())
+
+  // Pseudonymized student (hashed)
+  studentIdHash String // SHA256(student_id + course_salt)
+
+  // Context
+  courseId String
+  assessmentId String
+  assessmentType String // "assignment" | "exam" | "project" | "quiz" | "other"
+  aiUsed Boolean
+  aiToolCategory String? // "llm" | "code_gen" | "search" | "other"
+
+  // Privacy-preserving disclosure logging
+  disclosureTextHash String? // SHA256 of disclosure text, never store plaintext
+  loggingLevel String @default("standard") // "standard" | "high"
+
+  // Timestamp (binned to 1-hour granularity for privacy)
+  loggedAt DateTime @default(now())
+  binnedHour DateTime // Timestamp binned to hour (for aggregation)
+
+  // Aggregation status
+  aggregatedAt DateTime?
+
+  @@unique([studentIdHash, courseId, assessmentId, binnedHour])
+  @@index([courseId, assessmentId])
+  @@index([binnedHour])
+  @@index([studentIdHash, courseId])
+}
+
+model AIUseAggregate {
+  id String @id @default(cuid())
+
+  // Grouping key
+  courseId String
+  assessmentId String
+
+  // Aggregate counts
+  aiUsedCount Int @default(0)
+  aiNotUsedCount Int @default(0)
+  disclosedCount Int @default(0)
+
+  // Privacy thresholding
+  hiddenDueToThreshold Boolean @default(false) // True if count < aggregation_threshold
+  aggregationThreshold Int @default(5) // Minimum group size to display counts
+
+  // Metadata
+  updatedAt DateTime @updatedAt
+  aggregationVersion String @default("v1")
+
+  @@unique([courseId, assessmentId])
+  @@index([courseId])
+  @@index([updatedAt])
+}
+
+// ============================================================================
+// Policy Decision Tracing
+// ============================================================================
+
+model PolicyDecisionTrace {
+  id String @id @default(cuid())
+
+  policyId String
+  policy Policy @relation(fields: [policyId], references: [policyId])
+
+  // Context that was evaluated
+  contextJson Json // Serialized PolicyEvaluationContext
+
+  // Decision
+  decision String // "ALLOW" | "DENY" | "REQUIRE_JUSTIFICATION"
+  confidence Float // 0.0 - 1.0
+
+  // Trace details
+  matchedRulesJson Json // Array of { rule_id, matched, reason }
+  conflictDetected Boolean @default(false)
+  conflictDetailsJson Json? // { conflicting_rules, resolution_applied }
+
+  // Timestamps
+  evaluatedAt DateTime @default(now())
+
+  @@index([policyId])
+  @@index([evaluatedAt])
+}
+
+// ============================================================================
+// Optional: Configuration/Settings
+// ============================================================================
+
+model Configuration {
+  id String @id @default(cuid())
+
+  key String @unique
+  value String // JSON for complex values
+  description String?
+  updatedAt DateTime @updatedAt
+
+  @@index([key])
+}
